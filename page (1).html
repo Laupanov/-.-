@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Компьютерная компания — ТехноМир</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #f4f6fb;
+    color: #1f2937;
+    line-height: 1.5;
+  }
+  header {
+    background: #4f46e5;
+    color: #fff;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 22px; letter-spacing: 0.5px; }
+  header h1 span { color: #c7d2fe; font-weight: 400; font-size: 14px; display: block; }
+  .cart-btn {
+    background: #fff;
+    color: #4f46e5;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .cart-btn:hover { background: #eef2ff; }
+
+  .hero {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    padding: 40px;
+    text-align: center;
+  }
+  .hero h2 { font-size: 28px; margin-bottom: 10px; }
+  .hero p { opacity: 0.9; max-width: 600px; margin: 0 auto; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+  .feature {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    text-align: center;
+  }
+  .feature .icon { font-size: 26px; margin-bottom: 8px; }
+  .feature h3 { font-size: 15px; margin-bottom: 4px; }
+  .feature p { font-size: 13px; color: #6b7280; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+
+  .controls {
+    background: #fff;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .controls input, .controls select {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+  }
+  .controls input { flex: 1; min-width: 200px; }
+  .controls input:focus, .controls select:focus { border-color: #4f46e5; }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+  }
+  .product {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .product:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(79,70,229,0.15); }
+  .product .cat {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #4f46e5;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .product h3 { font-size: 16px; margin-bottom: 6px; }
+  .product p { font-size: 13px; color: #6b7280; flex: 1; margin-bottom: 12px; }
+  .product .price { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 10px; }
+  .product button {
+    background: #4f46e5;
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .product button:hover { background: #4338ca; }
+
+  /* Корзина (боковая панель) */
+  .cart-panel {
+    position: fixed;
+    top: 0; right: -420px;
+    width: 400px;
+    max-width: 100%;
+    height: 100vh;
+    background: #fff;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+  .cart-panel.open { right: 0; }
+  .cart-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cart-header h3 { font-size: 18px; }
+  .cart-header button {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #6b7280;
+  }
+  .cart-items { flex: 1; overflow-y: auto; padding: 14px 20px; }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f3f4f6;
+    gap: 10px;
+  }
+  .cart-item .name { font-size: 14px; font-weight: 500; }
+  .cart-item .item-price { font-size: 13px; color: #6b7280; }
+  .cart-item .qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cart-item .qty button {
+    width: 26px; height: 26px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .cart-item .remove {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .cart-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #e5e7eb;
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .cart-footer button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-secondary { background: #f3f4f6; color: #374151; }
+  .btn-secondary:hover { background: #e5e7eb; }
+  .empty { text-align: center; color: #9ca3af; padding: 30px 0; font-size: 14px; }
+
+  /* Модальное окно */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    padding: 26px;
+    border-radius: 14px;
+    width: 420px;
+    max-width: 92%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal h3 { margin-bottom: 16px; font-size: 20px; }
+  .modal label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .modal input, .modal textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .modal input:focus, .modal textarea:focus { border-color: #4f46e5; }
+  .modal textarea { resize: vertical; min-height: 70px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .required { color: #ef4444; }
+
+  /* Уведомление */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #111827;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 300;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  footer {
+    background: #111827;
+    color: #9ca3af;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 14px 20px; }
+    .hero { padding: 28px 20px; }
+    .hero h2 { font-size: 22px; }
+    .cart-panel { width: 100%; right: -100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ТехноМир <span>Компьютерная компания</span></h1>
+  <button class="cart-btn" id="cartBtn">🛒 Корзина (<span id="cartCount">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h2>Компьютерная техника и услуги</h2>
+  <p>Сборка, диагностика, настройка и продажа компьютеров. Подберём конфигурацию под ваши задачи.</p>
+</section>
+
+<section class="features">
+  <div class="feature"><div class="icon">🖥️</div><h3>Сборка ПК</h3><p>Подберём комплектующие под бюджет</p></div>
+  <div class="feature"><div class="icon">🔧</div><h3>Диагностика</h3><p>Быстро найдём и устраним неисправность</p></div>
+  <div class="feature"><div class="icon">💾</div><h3>Настройка ПО</h3><p>Установка ОС и программ</p></div>
+  <div class="feature"><div class="icon">🚚</div><h3>Доставка</h3><p>По городу и региону</p></div>
+</section>
+
+<main class="container">
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Поиск по названию или описанию...">
+    <select id="categoryFilter">
+      <option value="all">Все категории</option>
+      <option value="Ноутбуки">Ноутбуки</option>
+      <option value="Системные блоки">Системные блоки</option>
+      <option value="Мониторы">Мониторы</option>
+      <option value="Комплектующие">Комплектующие</option>
+      <option value="Услуги">Услуги</option>
+    </select>
+    <select id="sortSelect">
+      <option value="default">Без сортировки</option>
+      <option value="priceAsc">Цена: по возрастанию</option>
+      <option value="priceDesc">Цена: по убыванию</option>
+    </select>
+  </div>
+
+  <div class="products" id="productsGrid"></div>
+</main>
+
+<!-- Корзина -->
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h3>Корзина</h3>
+    <button id="closeCart">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Итого:</span>
+      <span id="cartTotal">0 ₽</span>
+    </div>
+    <button class="btn-primary" id="checkoutBtn">Оформить заказ</button>
+    <button class="btn-secondary" id="clearCartBtn">Очистить корзину</button>
+  </div>
+</aside>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Оформление заявки</h3>
+    <form id="orderForm">
+      <label>Имя <span class="required">*</span></label>
+      <input type="text" id="customerName" required placeholder="Иван Иванов">
+      <label>Телефон <span class="required">*</span></label>
+      <input type="tel" id="customerPhone" required placeholder="+7 (___) ___-__-__">
+      <label>Email</label>
+      <input type="email" id="customerEmail" placeholder="mail@example.com">
+      <label>Комментарий</label>
+      <textarea id="customerComment" placeholder="Пожелания к заказу..."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelOrder">Отмена</button>
+        <button type="submit" class="btn-primary">Отправить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  © 2026 ТехноМир — Компьютерная компания. Учебный проект.
+</footer>
+
+<script>
+// ===================== ДАННЫЕ =====================
+const PRODUCTS = [
+  { id: 1, name: "Ноутбук ASUS VivoBook 15", category: "Ноутбуки", price: 52000, desc: "15.6\", 16 ГБ RAM, SSD 512 ГБ, Ryzen 5" },
+  { id: 2, name: "Ноутбук Lenovo IdeaPad 3", category: "Ноутбуки", price: 41000, desc: "15.6\", 8 ГБ RAM, SSD 256 ГБ, Intel i3" },
+  { id: 3, name: "Системный блок Игровой Pro", category: "Системные блоки", price: 95000, desc: "RTX 4060, Ryzen 7, 32 ГБ RAM, SSD 1 ТБ" },
+  { id: 4, name: "Системный блок Офисный", category: "Системные блоки", price: 32000, desc: "Intel i3, 8 ГБ RAM, SSD 240 ГБ" },
+  { id: 5, name: "Монитор Samsung 24\"", category: "Мониторы", price: 14500, desc: "24\", Full HD, IPS, 75 Гц" },
+  { id: 6, name: "Монитор LG 27\"", category: "Мониторы", price: 22000, desc: "27\", QHD, IPS, 100 Гц" },
+  { id: 7, name: "Оперативная память Kingston 16 ГБ", category: "Комплектующие", price: 4200, desc: "DDR4, 3200 МГц" },
+  { id: 8, name: "SSD Samsung 1 ТБ", category: "Комплектующие", price: 7800, desc: "NVMe, M.2, 3500 МБ/с" },
+  { id: 9, name: "Видеокарта RTX 4060", category: "Комплектующие", price: 38000, desc: "8 ГБ GDDR6, PCIe 4.0" },
+  { id: 10, name: "Сборка ПК", category: "Услуги", price: 3500, desc: "Сборка и настройка системного блока" },
+  { id: 11, name: "Диагностика", category: "Услуги", price: 1500, desc: "Поиск и устранение неисправностей" },
+  { id: 12, name: "Настройка ПО", category: "Услуги", price: 2000, desc: "Установка ОС, драйверов и программ" }
+];
+
+const CART_KEY = "computerCompany.cart.v1";
+const ORDERS_KEY = "computerCompany.orders.v1";
+
+// ===================== СОСТОЯНИЕ =====================
+let cart = loadCart();
+let currentFilter = "all";
+let currentSort = "default";
+let currentSearch = "";
+
+// ===================== LOCALSTORAGE =====================
+function loadCart() {
+  try {
+    const raw = localStorage.getItem(CART_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+function saveOrder(order) {
+  const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+  orders.push(order);
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+}
+
+// ===================== УТИЛИТЫ =====================
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+function formatPrice(p) {
+  return p.toLocaleString("ru-RU") + " ₽";
+}
+
+// ===================== РЕНДЕР КАТАЛОГА =====================
+function renderProducts() {
+  const grid = document.getElementById("productsGrid");
+  let list = PRODUCTS.slice();
+
+  if (currentFilter !== "all") {
+    list = list.filter(p => p.category === currentFilter);
+  }
+  if (currentSearch.trim()) {
+    const q = currentSearch.trim().toLowerCase();
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+    );
+  }
+  if (currentSort === "priceAsc") list.sort((a, b) => a.price - b.price);
+  if (currentSort === "priceDesc") list.sort((a, b) => b.price - a.price);
+
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Ничего не найдено</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => `
+    <div class="product">
+      <div class="cat">${p.category}</div>
+      <h3>${p.name}</h3>
+      <p>${p.desc}</p>
+      <div class="price">${formatPrice(p.price)}</div>
+      <button onclick="addToCart(${p.id})">В корзину</button>
+    </div>
+  `).join("");
+}
+
+// ===================== КОРЗИНА =====================
+function addToCart(id) {
+  const product = PRODUCTS.find(p => p.id === id);
+  if (!product) return;
+  const existing = cart.find(item => item.id === id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });
+  }
+  saveCart();
+  renderCart();
+  showToast(`«${product.name}» добавлен в корзину`);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    cart = cart.filter(i => i.id !== id);
+  }
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  renderCart();
+}
+
+function clearCart() {
+  if (cart.length === 0) {
+    showToast("Корзина уже пуста");
+    return;
+  }
+  if (!confirm("Очистить корзину?")) return;
+  cart = [];
+  saveCart();
+  renderCart();
+  showToast("Корзина очищена");
+}
+
+function renderCart() {
+  const itemsEl = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+  const countEl = document.getElementById("cartCount");
+
+  const totalCount = cart.reduce((s, i) => s + i.qty, 0);
+  countEl.textContent = totalCount;
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = '<div class="empty">Корзина пуста</div>';
+    totalEl.textContent = "0 ₽";
+    return;
+  }
+
+  itemsEl.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div>
+        <div class="name">${item.name}</div>
+        <div class="item-price">${formatPrice(item.price)} × ${item.qty} = ${formatPrice(item.price * item.qty)}</div>
+      </div>
+      <div class="qty">
+        <button onclick="changeQty(${item.id}, -1)">−</button>
+        <span>${item.qty}</span>
+        <button onclick="changeQty(${item.id}, 1)">+</button>
+      </div>
+      <button class="remove" onclick="removeFromCart(${item.id})">✕</button>
+    </div>
+  `).join("");
+
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  totalEl.textContent = formatPrice(total);
+}
+
+// ===================== МОДАЛЬНОЕ ОКНО =====================
+const modalOverlay = document.getElementById("modalOverlay");
+const orderForm = document.getElementById("orderForm");
+
+function openModal() {
+  if (cart.length === 0) {
+    showToast("Корзина пуста — добавьте товары");
+    return;
+  }
+  modalOverlay.classList.add("open");
+}
+function closeModal() {
+  modalOverlay.classList.remove("open");
+  orderForm.reset();
+}
+
+orderForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  if (!name || !phone) {
+    showToast("Заполните имя и телефон");
+    return;
+  }
+  const order = {
+    id: Date.now(),
+    name,
+    phone,
+    email: document.getElementById("customerEmail").value.trim(),
+    comment: document.getElementById("customerComment").value.trim(),
+    items: cart.map(i => ({ ...i })),
+    total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+    date: new Date().toISOString()
+  };
+  saveOrder(order);
+  cart = [];
+  saveCart();
+  renderCart();
+  closeModal();
+  showToast("Заявка успешно оформлена!");
+});
+
+// ===================== ОБРАБОТЧИКИ =====================
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  currentSearch = e.target.value;
+  renderProducts();
+});
+document.getElementById("categoryFilter").addEventListener("change", (e) => {
+  currentFilter = e.target.value;
+  renderProducts();
+});
+document.getElementById("sortSelect").addEventListener("change", (e) => {
+  currentSort = e.target.value;
+  renderProducts();
+});
+
+document.getElementById("cartBtn").addEventListener("click", () => {
+  document.getElementById("cartPanel").classList.add("open");
+});
+document.getElementById("closeCart").addEventListener("click", () => {
+  document.getElementById("cartPanel").classList.remove("open");
+});
+document.getElementById("clearCartBtn").addEventListener("click", clearCart);
+document.getElementById("checkoutBtn").addEventListener("click", openModal);
+document.getElementById("cancelOrder").addEventListener("click", closeModal);
+
+modalOverlay.addEventListener("click", (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+// ===================== СТАРТ =====================
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
